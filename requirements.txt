@@ -23,9 +23,9 @@ duckdb==2.0.1
     #   duckdb-extension-sqlite-scanner
     #   duckdb-extensions
     #   pyprophet
-duckdb-extension-sqlite-scanner==1.0.3
+duckdb-extension-sqlite-scanner==2.0.0
     # via pyprophet
-duckdb-extensions==1.0.3
+duckdb-extensions==2.0.0
     # via pyprophet
 easypqp-rs==0.1.13
     # via easypqp (pyproject.toml)
@@ -84,7 +84,7 @@ packaging==26.4
     #   patsy
     #   pyprophet
     #   statsmodels
-pandas==2.2.3
+pandas==3.1.2
     # via
     #   easypqp (pyproject.toml)
     #   formulaic
@@ -106,7 +106,7 @@ psutil==7.2.2
     # via pyprophet
 pyarrow==26.0.1
     # via easypqp (pyproject.toml)
-pyopenms==3.5.0
+pyopenms==3.6.0
     # via
     #   easypqp (pyproject.toml)
     #   pyprophet
