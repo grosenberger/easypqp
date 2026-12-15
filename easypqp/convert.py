@@ -1535,7 +1535,7 @@ def psm_df(
         product_mzs,
         intensities,
         scan_id,
-        po.AASequence.fromString(po.String(modified_peptide)).getMonoWeight(
+        po.AASequence.fromString(modified_peptide).getMonoWeight(
             po.Residue.ResidueType.Full, precursor_charge
         )
         / precursor_charge,
@@ -1575,7 +1575,7 @@ def psm_df_mgf(
         product_mzs,
         intensities,
         scan_id,
-        po.AASequence.fromString(po.String(modified_peptide)).getMonoWeight(
+        po.AASequence.fromString(modified_peptide).getMonoWeight(
             po.Residue.ResidueType.Full, precursor_charge
         )
         / precursor_charge,
@@ -1632,7 +1632,8 @@ def generate_ionseries(
     enable_unspecific_losses=False,
     precision_digits=6,
 ):
-    peptide = po.AASequence.fromString(po.String(peptide_sequence))
+    # Native strings work with both the Cython and nanobind pyOpenMS APIs.
+    peptide = po.AASequence.fromString(peptide_sequence)
     sequence = peptide.toUnmodifiedString()
 
     # this dict is compatible with DIA-NN

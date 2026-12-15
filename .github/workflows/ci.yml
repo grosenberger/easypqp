@@ -54,6 +54,7 @@ jobs:
         run: |
           python -m pip install ".[all]"
           python -m pip check
+          python -c "from easypqp.library import HAS_PYPROPHET; assert HAS_PYPROPHET, 'PyProphet could not be imported'"
 
       - name: Install test dependencies
         run: python -m pip install pytest pytest-regtest packaging

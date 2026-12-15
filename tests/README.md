@@ -30,6 +30,12 @@ which will show you the yet not approved output. You can approve this output usi
 Which will create a file in `tests/_regtest_outputs/test_xyz.test_0.out` which you should not forget to
 commit with `git`.
 
+Only reset baselines after reviewing the scientific differences. PQP table
+snapshots sort by `ID` and reset the display index so SQLite's unspecified fetch
+order does not affect comparisons. The DIA-NN TSV reference is compared with
+`pandas.testing.assert_frame_equal` using tight numeric tolerances rather than
+requiring identical floating-point text on every platform.
+
 
 Later runs like
 ````

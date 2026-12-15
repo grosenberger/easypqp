@@ -41,10 +41,11 @@ def _run_openswath_assay_generator(regtest, temp_folder):
     transition_table = pd.read_sql_query("SELECT * FROM TRANSITION", conn)
     conn.close()
 
-    print(protein_table.sort_values("ID"),file=regtest)
-    print(peptide_table.sort_values("ID"),file=regtest)
-    print(precursor_table.sort_values("ID"),file=regtest)
-    print(transition_table.sort_values("ID"),file=regtest)
+    # SQLite row order is not part of the library format.
+    print(protein_table.sort_values("ID").reset_index(drop=True),file=regtest)
+    print(peptide_table.sort_values("ID").reset_index(drop=True),file=regtest)
+    print(precursor_table.sort_values("ID").reset_index(drop=True),file=regtest)
+    print(transition_table.sort_values("ID").reset_index(drop=True),file=regtest)
 
 def test_openswath_assay_generator(tmpdir, regtest):
     _run_openswath_assay_generator(regtest, tmpdir.strpath)

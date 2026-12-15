@@ -20,8 +20,9 @@ dependencies = [
   "scipy>=1.13.0",
   "scikit-learn>=1.4.2",
   "statsmodels>=0.14.2",
-  "pandas>=2.2.2",
+  "pandas>=2.2.3,<3",
   "biopython>=1.87",
+  # 3.6 replaces the Cython API; TSV/decoy output signatures need a separate port.
   "pyopenms>=3.3.0,<3.6",
   "matplotlib>=3.8.4",
   # Security floors for transitive dependencies and Parquet input support.
@@ -41,7 +42,7 @@ easypqp = "easypqp.main:cli"
 
 # PyProphet integration
 # Install with: pip install easypqp[pyprophet]
-pyprophet = ["pyprophet>=3.0.2", "pypdf>=6.21.1"]
+pyprophet = ["pyprophet>=3.0.15", "pypdf>=6.21.4", "lxml>=6.1.0"]
 
 # Rust backend for in-silico library generation
 # Install with: pip install easypqp[rust]
@@ -50,8 +51,9 @@ rust = ["easypqp-rs>=0.1.9"]
 # All optional features
 # Install with: pip install easypqp[all]
 all = [
-  "pyprophet>=3.0.2",
-  "pypdf>=6.21.1",
+  "pyprophet>=3.0.15",
+  "pypdf>=6.21.4",
+  "lxml>=6.1.0",
   "easypqp-rs>=0.1.9"
 ]
 

@@ -11,6 +11,16 @@ Installation
 
 We strongly advise installing EasyPQP in a Python [*virtualenv*](https://virtualenv.pypa.io/en/stable/). EasyPQP requires Python 3.11 or newer; CI tests Python 3.11–3.13. Python 3.9/3.10 are no longer supported because the patched Pillow dependency requires Python 3.11.
 
+Install the stable release from PyPI:
+
+````
+    $ pip install easypqp
+````
+
+The release workflow publishes GitHub releases only after verifying the matching
+PyPI distributions. See [CONTRIBUTING.md](CONTRIBUTING.md#releasing-to-pypi) for
+setup and recovery.
+
 Install the development version of *easypqp* from GitHub:
 
 ````
@@ -29,6 +39,10 @@ This will install the `easypqp_rs` package, which provides the in-silico library
 
 Running EasyPQP
 ===============
+
+Only use intermediate `.psmpkl` / `.peakpkl` pickle files from trusted sources:
+loading a malicious pickle can execute code. A safer interchange format is
+tracked in [#167](https://github.com/grosenberger/easypqp/issues/167).
 
 *EasyPQP* is not only a Python package, but also a command line tool:
 
