@@ -11,11 +11,16 @@ DATA_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 def _run_cmdline(cmdline):
     try:
-        out = subprocess.check_output(cmdline, shell=True, stderr=subprocess.STDOUT)
-        return out.decode(errors="replace")
+        result = subprocess.run(
+            cmdline, shell=True, check=True, capture_output=True, text=True,
+        )
+        # Native-library and platform warnings are diagnostics, not CLI output.
+        # Keep them visible without baking local paths into the snapshot.
+        if result.stderr:
+            print(result.stderr, file=sys.stderr)
+        return result.stdout
     except subprocess.CalledProcessError as error:
-        out = error.output.decode() if error.output else ""
-        print(out, file=sys.stderr)
+        print(error.stdout or "", error.stderr or "", file=sys.stderr)
         raise
 
 

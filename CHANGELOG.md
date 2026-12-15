@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.63] - 2026-12-15
+
+### Security and compatibility
+
+- Refresh the Python 3.11 Linux dependency lock, including patched pypdf,
+  Pillow, Arrow, Biopython and lxml; enforce security floors in package metadata.
+- Update PyProphet and the scientific stack while retaining pandas 2.x
+  compatibility and the pyOpenMS <3.6 API guard. Use native peptide strings
+  rather than requiring the deprecated OpenMS String wrapper.
+- Update the pinned Docker login action.
+- Make regression comparisons portable across platforms: ignore SQLite fetch
+  order and insignificant float serialization differences, and keep diagnostics
+  out of the Sage stdout snapshot. Scientific reference data is unchanged.
+- Document that pickle intermediate files must come from trusted sources;
+  the Parquet interchange migration remains tracked in issue #167.
+
+### Releases
+
+- Replace independent GitHub/PyPI publication with a single tag-driven workflow:
+  validate and test distributions, upload with PyPI Trusted Publishing, verify
+  filenames and SHA256 hashes, then publish GitHub with the same files attached.
+- Recover partial uploads by checking existing file hashes and uploading only
+  missing files. Keep GitHub as a draft until PyPI verification succeeds.
+- Explicitly invoke Docker publishing after release synchronization and pass
+  the validated version into container builds.
+
 ## [0.1.61] - 2026-10-22
 
 ### 🐛 Bug Fixes

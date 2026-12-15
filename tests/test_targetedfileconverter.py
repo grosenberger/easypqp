@@ -42,10 +42,11 @@ def _run_targetedfileconverter(regtest, temp_folder, infile, outfile):
         transition_table = pd.read_sql_query("SELECT * FROM TRANSITION", conn)
         conn.close()
 
-        print(protein_table.sort_values("ID"),file=regtest)
-        print(peptide_table.sort_values("ID"),file=regtest)
-        print(precursor_table.sort_values("ID"),file=regtest)
-        print(transition_table.sort_values("ID"),file=regtest)
+        # SQLite row order is not part of the library format.
+        print(protein_table.sort_values("ID").reset_index(drop=True),file=regtest)
+        print(peptide_table.sort_values("ID").reset_index(drop=True),file=regtest)
+        print(precursor_table.sort_values("ID").reset_index(drop=True),file=regtest)
+        print(transition_table.sort_values("ID").reset_index(drop=True),file=regtest)
     elif outfile.split(".")[1] == "tsv":
         print(pd.read_csv(outfile, sep="\t", nrows=100).sort_index(axis=1),file=regtest)
 

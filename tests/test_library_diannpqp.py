@@ -1,13 +1,15 @@
 import os
 import subprocess
 import shutil
+from pathlib import Path
 
 import pandas as pd
+from pandas.testing import assert_frame_equal
 
 DATA_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 
-def test_library_diannpqp(tmpdir, regtest):
+def test_library_diannpqp(tmpdir):
     os.chdir(tmpdir.strpath)
     psmpkl = "HepG2_rep1_small.psmpkl"
     peakpkl = "HepG2_rep1_small.peakpkl"
@@ -43,5 +45,10 @@ def test_library_diannpqp(tmpdir, regtest):
     # Verify FragmentCharge values are positive integers
     assert (df['FragmentCharge'] > 0).all()
 
-    # Write sorted output for regression testing (TSV for deterministic format)
-    df.sort_values(['PrecursorMz', 'ProductMz']).reset_index(drop=True).to_csv(regtest, sep="\t", index=False)
+    # Compare scientific values rather than platform-specific float serialization.
+    expected = pd.read_csv(
+        Path(__file__).parent / "_regtest_outputs" /
+        "test_library_diannpqp.test_library_diannpqp.out", sep="\t",
+    )
+    actual = df.sort_values(['PrecursorMz', 'ProductMz']).reset_index(drop=True)
+    assert_frame_equal(actual, expected, check_exact=False, rtol=1e-10, atol=1e-8)

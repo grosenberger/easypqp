@@ -34,6 +34,8 @@ WORKDIR /tmp/easypqp
 COPY . /tmp/easypqp
 
 # Install EasyPQP with all optional features by default
+# Release builds pass the validated version rather than relying on .git in Docker.
+ARG SETUPTOOLS_SCM_PRETEND_VERSION_FOR_EASYPQP
 RUN pip install --no-cache-dir ".[all]"
 
 # Cleanup sources
