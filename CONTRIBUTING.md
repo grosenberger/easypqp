@@ -154,9 +154,11 @@ Historical backfills require a separate review of their original artifacts.
 
 ## Input file trust
 
-Only load `.psmpkl`, `.peakpkl`, or `.alignment_pkl` files from trusted sources.
-Python pickle deserialization can execute arbitrary code; it is not suitable
-for user uploads or exchanges on shared/public infrastructure. The Parquet
-interchange migration is tracked in
-[issue #167](https://github.com/grosenberger/easypqp/issues/167); the existing
-pickle formats remain supported for compatibility in this update.
+Intermediate PSM and peak tables are exchanged as Parquet by default
+(`.psms.parquet`, `.peaks.parquet`), which does not execute code on read. The
+legacy `.psmpkl`, `.peakpkl`, and `.alignment_pkl` pickle formats remain
+supported for compatibility (`--format pickle` or explicit pickle output paths),
+but only load them from trusted sources: Python pickle deserialization can
+execute arbitrary code, so pickles are not suitable for user uploads or
+exchanges on shared/public infrastructure (see
+[issue #167](https://github.com/grosenberger/easypqp/issues/167)).

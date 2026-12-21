@@ -40,9 +40,16 @@ This will install the `easypqp_rs` package, which provides the in-silico library
 Running EasyPQP
 ===============
 
-Only use intermediate `.psmpkl` / `.peakpkl` pickle files from trusted sources:
-loading a malicious pickle can execute code. A safer interchange format is
-tracked in [#167](https://github.com/grosenberger/easypqp/issues/167).
+Intermediate PSM and peak tables are written as Parquet by default
+(`.psms.parquet` / `.peaks.parquet`) and can be passed directly to
+`easypqp library`. The legacy pickle formats (`.psmpkl` / `.peakpkl`) remain
+supported for compatibility; request them with `--format pickle` on the
+convert commands or pass explicit `.psmpkl` / `.peakpkl` output paths.
+
+Only use intermediate `.psmpkl` / `.peakpkl` pickle files (and
+`.alignment_pkl` files) from trusted sources: loading a malicious pickle can
+execute code. Prefer the Parquet tables on shared or public infrastructure
+(see [#167](https://github.com/grosenberger/easypqp/issues/167)).
 
 *EasyPQP* is not only a Python package, but also a command line tool:
 

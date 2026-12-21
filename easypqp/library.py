@@ -1,5 +1,10 @@
 import warnings
-from .util import timestamped_echo
+from .util import (
+    classify_table_file,
+    read_table,
+    table_base_name,
+    timestamped_echo,
+)
 
 try:
     import matplotlib
@@ -514,19 +519,22 @@ def generate(
         files = pathlib.Path(files[0]).read_text().splitlines()
 
     for file in files:
-        if "psmpkl" in file:
+        kind = classify_table_file(file)
+        if kind == "psm":
             psm_files.append(file)
-        if "peakpkl" in file:
+        elif kind == "peak":
             spectra.append(file)
 
     if len(psm_files) == 0:
         raise click.ClickException(
-            "No PSMs files present. Need to have tag 'psmpkl' in filename."
+            "No PSMs files present. Need filenames ending in '.psmpkl', "
+            "'.psms.parquet' or '.psm.parquet'."
         )
 
     if len(spectra) == 0:
         raise click.ClickException(
-            "No spectrum files present. Need to have tag 'peakpkl' in filename."
+            "No spectrum files present. Need filenames ending in '.peakpkl', "
+            "'.peaks.parquet' or '.peak.parquet'."
         )
 
     if peptidetsv is not None and psmtsv is None:
@@ -543,7 +551,7 @@ def generate(
     psms_list = []
     for psm_file in psm_files:
         timestamped_echo("Info: Reading file %s." % psm_file)
-        psm_tab = pd.read_pickle(psm_file)
+        psm_tab = read_table(psm_file)
         if psm_tab.shape[0] > 0:
             psms_list.append(psm_tab)
     psms = pd.concat(psms_list).reset_index(drop=True)
@@ -754,7 +762,7 @@ def generate(
     # Prepare ID mzML pairing
     peak_files = pd.DataFrame({"path": spectra})
     peak_files["base_name"] = peak_files["path"].apply(
-        lambda x: remove_rank_suffix(os.path.splitext(os.path.basename(x))[0])
+        lambda x: remove_rank_suffix(table_base_name(x))
     )
 
     # Parse mzXML to retrieve peaks and store results in peak files
@@ -764,7 +772,7 @@ def generate(
         meta_run = pepida[pepida["base_name"] == peak_file["base_name"]]
         if meta_run.shape[0] > 0:
             meta_global = pepidb[pepidb["base_name"] == peak_file["base_name"]]
-            peaks = pd.read_pickle(peak_file["path"])
+            peaks = read_table(peak_file["path"])
             peaks["modified_peptide"], _ = unify_modified_peptide_masses(
                 peaks["modified_peptide"], transform_mass
             )
