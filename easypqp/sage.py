@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from typing import Optional, Tuple, Dict, List
 
-from .util import timestamped_echo
+from .util import timestamped_echo, table_filename, write_table
 from .convert import unimod as UniModHelper
 
 
@@ -746,9 +746,13 @@ def convert_sage(
     *,
     force_streaming: Optional[bool] = None,
     streaming_threshold_bytes: int = 1_000_000_000,
+    output_format: str = "parquet",
 ) -> Optional[List[str]]:
     """
-    High-level conversion: Sage TSV/Parquet to EasyPQP PSM and peaks pickles written to disk.
+    High-level conversion: Sage TSV/Parquet to EasyPQP PSM and peaks tables written to disk.
+
+    ``output_format`` is ``"parquet"`` (default) or ``"pickle"`` (legacy
+    compatibility, writing ``.psmpkl`` / ``.peakpkl``).
     """
     # Auto-switch to streaming mode when inputs are very large, unless caller
     # explicitly requested non-streaming via force_streaming=False.
@@ -777,6 +781,7 @@ def convert_sage(
             unimod_xml,
             max_delta_unimod=max_delta_unimod,
             mz_precision_digits=mz_precision_digits,
+            output_format=output_format,
         )
 
     # Read raw to extract psm_id for joining
@@ -842,12 +847,12 @@ def convert_sage(
             )
             continue
 
-        psmpkl = f"{run}.psmpkl"
-        peakpkl = f"{run}.peakpkl"
-        psms_r.to_pickle(psmpkl)
-        peaks_r.to_pickle(peakpkl)
-        timestamped_echo(f"Info: Wrote {psmpkl} and {peakpkl}")
-        new_infiles.extend([psmpkl, peakpkl])
+        psmsfile = table_filename(run, "psm", output_format)
+        peaksfile = table_filename(run, "peak", output_format)
+        write_table(psms_r, psmsfile, default_format=output_format)
+        write_table(peaks_r, peaksfile, default_format=output_format)
+        timestamped_echo(f"Info: Wrote {psmsfile} and {peaksfile}")
+        new_infiles.extend([psmsfile, peaksfile])
 
     if len(new_infiles) == 0:
         # click may not be available in all contexts; raise a generic error here
@@ -862,6 +867,7 @@ def convert_sage_streaming(
     mz_precision_digits: int = 6,
     chunksize: int = 800_000,
     tmpdir: Optional[str] = None,
+    output_format: str = "parquet",
 ) -> List[str]:
     """
     Memory-efficient streaming conversion that processes one run at a time.
@@ -1137,16 +1143,16 @@ def convert_sage_streaming(
             )
             continue
 
-        psmpkl = f"{run}.psmpkl"
-        peakpkl = f"{run}.peakpkl"
-        psms_export.to_pickle(psmpkl)
-        peaks_run.to_pickle(peakpkl)
+        psmsfile = table_filename(run, "psm", output_format)
+        peaksfile = table_filename(run, "peak", output_format)
+        write_table(psms_export, psmsfile, default_format=output_format)
+        write_table(peaks_run, peaksfile, default_format=output_format)
 
         timestamped_echo(
-            f"Info: [streaming] Wrote {psmpkl} (n_psms={len(psms_export)}) "
-            f"and {peakpkl} (n_peaks={len(peaks_run)})"
+            f"Info: [streaming] Wrote {psmsfile} (n_psms={len(psms_export)}) "
+            f"and {peaksfile} (n_peaks={len(peaks_run)})"
         )
-        outfiles.extend([psmpkl, peakpkl])
+        outfiles.extend([psmsfile, peaksfile])
 
     if not outfiles:
         raise RuntimeError(

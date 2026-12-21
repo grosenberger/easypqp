@@ -59,20 +59,20 @@ def _run_convertsage(temp_folder, regtest):
     cleaned = "\n".join(cleaned_lines)
     print(cleaned, file=regtest)
 
-    # Expect output files for run 'LQSRPAAPPAPGPGQLTLR'
+    # Expect parquet output files for run 'LQSRPAAPPAPGPGQLTLR' by default
     run_stem = "LQSRPAAPPAPGPGQLTLR"
-    psmpkl = f"{run_stem}.psmpkl"
-    peakpkl = f"{run_stem}.peakpkl"
+    psms_parquet = f"{run_stem}.psms.parquet"
+    peaks_parquet = f"{run_stem}.peaks.parquet"
 
-    assert os.path.exists(psmpkl), f"Missing expected output {psmpkl}"
-    assert os.path.exists(peakpkl), f"Missing expected output {peakpkl}"
+    assert os.path.exists(psms_parquet), f"Missing expected output {psms_parquet}"
+    assert os.path.exists(peaks_parquet), f"Missing expected output {peaks_parquet}"
 
-    # Verify pickles load and contain expected columns
-    psms = pd.read_pickle(psmpkl)
-    peaks = pd.read_pickle(peakpkl)
+    # Verify parquet tables load and contain expected columns
+    psms = pd.read_parquet(psms_parquet)
+    peaks = pd.read_parquet(peaks_parquet)
 
-    assert not psms.empty, "psmpkl is empty"
-    assert not peaks.empty, "peakpkl is empty"
+    assert not psms.empty, "PSM parquet table is empty"
+    assert not peaks.empty, "Peak parquet table is empty"
 
     # Basic schema checks
     assert "run_id" in psms.columns
@@ -83,3 +83,24 @@ def _run_convertsage(temp_folder, regtest):
 
 def test_convertsage(tmpdir, regtest):
     _run_convertsage(tmpdir.strpath, regtest)
+
+
+def test_convertsage_pickle_compatibility(tmpdir):
+    """--format pickle still writes the legacy .psmpkl/.peakpkl files."""
+    temp_folder = tmpdir.strpath
+    os.chdir(temp_folder)
+    shutil.copy(os.path.join(DATA_FOLDER, "results.sage.tsv"), temp_folder)
+    shutil.copy(os.path.join(DATA_FOLDER, "matched_fragments.sage.tsv"), temp_folder)
+
+    _run_cmdline(
+        "easypqp convertsage --sage_psm results.sage.tsv "
+        "--sage_fragments matched_fragments.sage.tsv --format pickle"
+    )
+
+    run_stem = "LQSRPAAPPAPGPGQLTLR"
+    psmpkl = f"{run_stem}.psmpkl"
+    peakpkl = f"{run_stem}.peakpkl"
+    assert os.path.exists(psmpkl), f"Missing expected output {psmpkl}"
+    assert os.path.exists(peakpkl), f"Missing expected output {peakpkl}"
+    assert not pd.read_pickle(psmpkl).empty
+    assert not pd.read_pickle(peakpkl).empty

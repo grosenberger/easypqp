@@ -23,7 +23,12 @@ from .openswathdecoygenerator import OpenSwathDecoyGenerator
 from .sage import convert_sage
 from .targetedfileconverter import TargetedFileConverter
 from .unimoddb import unimod_filter
-from .util import timestamped_echo, create_json_config
+from .util import (
+    timestamped_echo,
+    create_json_config,
+    resolve_table_paths,
+    write_table,
+)
 
 # Optional in-silico library generation (requires easypqp_rs)
 try:
@@ -205,6 +210,15 @@ def transform_comma_string_to_list(output_type=str):
     type=int,
     help="Precision (number of digits) for the product m/z reported by the theoretical library generation step. This should match the precision of the downstream consumer of the spectral library. Lowering this number will collapse (more) identical fragment ions of the same precursor to a single value.",
 )
+@click.option(
+    "--format",
+    "--output-format",
+    "--out-format",
+    "output_format",
+    type=click.Choice(["parquet", "pickle"], case_sensitive=False),
+    default=None,
+    help="Format for the intermediate PSM/peak tables when --psms/--peaks are not given (default: parquet). Pickle is kept for compatibility. Explicit --psms/--peaks paths choose their format by extension.",
+)
 def convert(
     pepxmlfile,
     spectralfile,
@@ -222,6 +236,7 @@ def convert(
     enable_unspecific_losses,
     max_psm_pep,
     precision_digits,
+    output_format,
 ):
     """
     Convert pepXML files for EasyPQP
@@ -242,10 +257,9 @@ def convert(
         unimodfile = str(pkg_resources.files("easypqp").joinpath("data/unimod.xml"))
 
     run_id = basename_spectralfile(spectralfile)
-    if psmsfile is None:
-        psmsfile = run_id + ".psmpkl"
-    if peaksfile is None:
-        peaksfile = run_id + ".peakpkl"
+    psmsfile, peaksfile, output_format = resolve_table_paths(
+        run_id, psmsfile, peaksfile, output_format
+    )
 
     temp = exclude_range_str.split(",")
     exclude_range = [float(temp[0]), float(temp[1])]
@@ -270,10 +284,10 @@ def convert(
 
     psms = drop_psm_columns(psms)
 
-    psms.to_pickle(psmsfile)
+    write_table(psms, psmsfile, default_format=output_format)
     timestamped_echo("Info: PSMs successfully converted and stored in %s." % psmsfile)
 
-    peaks.to_pickle(peaksfile)
+    write_table(peaks, peaksfile, default_format=output_format)
     timestamped_echo("Info: Peaks successfully converted and stored in %s." % peaksfile)
 
     timestamped_echo(
@@ -423,6 +437,15 @@ def convert(
     type=float,
     help="Maximum glycan q-value to include a PSM in the library",
 )
+@click.option(
+    "--format",
+    "--output-format",
+    "--out-format",
+    "output_format",
+    type=click.Choice(["parquet", "pickle"], case_sensitive=False),
+    default=None,
+    help="Format for the intermediate PSM/peak tables when --psms/--peaks are not given (default: parquet). Pickle is kept for compatibility. Explicit --psms/--peaks paths choose their format by extension.",
+)
 def convertpsm(
     psmfile,
     spectralfile,
@@ -444,6 +467,7 @@ def convertpsm(
     precision_digits,
     labile_mods,
     max_glycan_q,
+    output_format,
 ):
     """
     Convert psm.tsv files for EasyPQP
@@ -464,10 +488,9 @@ def convertpsm(
         unimodfile = str(pkg_resources.files("easypqp").joinpath("data/unimod.xml"))
 
     run_id = basename_spectralfile(spectralfile)
-    if psmsfile is None:
-        psmsfile = run_id + ".psmpkl"
-    if peaksfile is None:
-        peaksfile = run_id + ".peakpkl"
+    psmsfile, peaksfile, output_format = resolve_table_paths(
+        run_id, psmsfile, peaksfile, output_format
+    )
 
     if labile_mods != "":
         if labile_mods not in ["oglyc", "nglyc", "nglyc+"]:
@@ -505,10 +528,10 @@ def convertpsm(
 
     psms = drop_psm_columns(psms)
 
-    psms.to_pickle(psmsfile)
+    write_table(psms, psmsfile, default_format=output_format)
     timestamped_echo("Info: PSMs successfully converted and stored in %s." % psmsfile)
 
-    peaks.to_pickle(peaksfile)
+    write_table(peaks, peaksfile, default_format=output_format)
     timestamped_echo("Info: Peaks successfully converted and stored in %s." % peaksfile)
 
     timestamped_echo(
@@ -568,6 +591,16 @@ def convertpsm(
     type=int,
     help="Auto-switch to streaming when combined input size (bytes) >= this threshold. Default: 2GB.",
 )
+@click.option(
+    "--format",
+    "--output-format",
+    "--out-format",
+    "output_format",
+    type=click.Choice(["parquet", "pickle"], case_sensitive=False),
+    default="parquet",
+    show_default=True,
+    help="Format for the intermediate PSM/peak tables. Pickle is kept for compatibility.",
+)
 def convertsage(
     sage_psm,
     sage_fragments,
@@ -576,6 +609,7 @@ def convertsage(
     precision_digits,
     streaming,
     streaming_threshold_bytes,
+    output_format,
 ):
     """
     Convert Sage Search results for EasyPQP
@@ -596,6 +630,7 @@ def convertsage(
         precision_digits,
         force_streaming=force_streaming,
         streaming_threshold_bytes=streaming_threshold_bytes,
+        output_format=output_format,
     )
     timestamped_echo(
         "Info: Total elapsed time %.2f minutes." % ((time.time() - start_time) / 60.0)
@@ -827,7 +862,7 @@ def library(
     """
     Generate EasyPQP library
 
-    INFILES: Input PSM and Peak pickle files generated from an `easypqp convert[psm|sage]` command.
+    INFILES: Input PSM and Peak tables generated from an `easypqp convert[psm|sage]` command, either as Parquet (`.psms.parquet` / `.peaks.parquet`, the default) or as legacy pickle files (`.psmpkl` / `.peakpkl`).
     """
 
     start_time = time.time()

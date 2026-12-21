@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Security and compatibility
+
+- Use Parquet (`.psms.parquet` / `.peaks.parquet`) instead of pickle for the
+  intermediate PSM and peak tables written by `convert`, `convertpsm`, and
+  `convertsage` and read by `library` (issue #167). Parquet preserves the
+  tables' dtypes and index while avoiding pickle code execution on read.
+- Keep the legacy `.psmpkl` / `.peakpkl` format available via `--format pickle`
+  or explicit pickle output paths, and let `library` read both formats,
+  including mixed inputs.
+
 ## [0.1.63] - 2026-12-15
 
 ### Security and compatibility
