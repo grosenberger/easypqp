@@ -20,10 +20,10 @@ dependencies = [
   "scipy>=1.13.0",
   "scikit-learn>=1.4.2",
   "statsmodels>=0.14.2",
-  "pandas>=2.2.3,<3",
+  "pandas>=2.2.3,<4",
   "biopython>=1.87",
   # 3.6 replaces the Cython API; TSV/decoy output signatures need a separate port.
-  "pyopenms>=3.3.0,<3.6",
+  "pyopenms>=3.3.0,<3.7",
   "matplotlib>=3.8.4",
   # Security floors for transitive dependencies and Parquet input support.
   "pillow>=13.0.0",
